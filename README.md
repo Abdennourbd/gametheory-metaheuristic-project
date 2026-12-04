@@ -166,7 +166,18 @@ Compilation du rapport (nécessite LaTeX + `graphicx`, `babel` français) :
 tectonic -X compile main.tex      # ou pdflatex main.tex
 ```
 
-## 6. Structure du dépôt
+## 6. Vérifications
+
+| Vérification | Commande | Résultat |
+| --- | --- | --- |
+| Rapport LaTeX cohérent (labels, références, environnements) | `python3 code/check_report.py` | ✅ valide — 13 labels, 13 références, 3 bibliographies |
+| Compilation du rapport | `tectonic -X compile main.tex` | ✅ 27 pages A4, 5 figures et 8 tableaux inclus |
+| Régénération des tableaux depuis les données brutes | `python3 code/make_tables.py` | ✅ `results/tab_*.tex` réécrits à l'identique |
+| Régénération des figures depuis les données brutes | `python3 code/make_plots.py` | ✅ `figures/*.png` réécrits à l'identique |
+| Démonstration rapide (benchmark table) | `python3 code/main.py` | ✅ Sphere et Rastrigin, fitness et proportions finales |
+| Reproductibilité | `python3 code/run_experiments.py` | ✅ 30 exécutions appariées, graines `0..29` (déterministe) |
+
+## 7. Structure du dépôt
 
 ```
 .
@@ -189,7 +200,7 @@ tectonic -X compile main.tex      # ou pdflatex main.tex
     └── results/             # all_results.npz, summary.json, tab_*.tex
 ```
 
-## 7. Répartition du travail
+## 8. Répartition du travail
 
 | Partie du rapport | Chapitres | Responsable |
 | --- | --- | --- |
@@ -206,7 +217,7 @@ hybride, moyennes, écarts-types, taux de succès, tests de Wilcoxon,
 graphiques de convergence, analyse des résultats et conclusions (parties E
 et F).
 
-## 8. Limites connues
+## 9. Limites connues
 
 - Les instances de sac à dos et de TSP sont **générées localement** (graines
   fixées) et non extraites de TSPLIB / OR-Library : reproductibilité totale,
@@ -221,7 +232,7 @@ et F).
 - Un seul jeu de stratégies est étudié ; la sensibilité n'est couverte que
   pour $\alpha$ et $p_{\min}$.
 
-## 9. Références
+## 10. Références
 
 - Li, J., & Li, L. (2020). *A Hybrid Genetic Algorithm Based on Information
   Entropy and Game Theory*. IEEE Access, 8, 36602–36611.
