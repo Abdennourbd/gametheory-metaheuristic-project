@@ -1,0 +1,1115 @@
+
+\documentclass[10pt,a4paper]{report}
+
+% =================================================
+%                    PACKAGES
+% =================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% =================================================
+%                 PAGE SETTINGS
+% =================================================
+\geometry{
+    top=2cm,
+    bottom=2cm,
+    left=2cm,
+    right=2cm
+}
+
+\setstretch{1.0}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{12pt}
+
+\setlist[itemize]{
+    nosep,
+    leftmargin=*
+}
+
+% =================================================
+%                    COLORS
+% =================================================
+\definecolor{sectioncolor}{RGB}{0,51,102}
+\definecolor{subsectioncolor}{RGB}{0,102,153}
+
+\titleformat{\chapter}[display]
+{\normalfont\Large\bfseries\color{sectioncolor}}
+{\chaptertitlename\ \thechapter}{8pt}{\Large}
+
+\titlespacing*{\chapter}{0pt}{5pt}{10pt}
+
+\titleformat{\section}
+{\normalfont\large\bfseries\color{sectioncolor}}
+{\thesection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+
+\titleformat{\subsection}
+{\normalfont\normalsize\bfseries\color{subsectioncolor}}
+{\thesubsection}{0.5em}{}
+
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+% =================================================
+%                  DOCUMENT
+% =================================================
+\begin{document}
+
+% =================================================
+%                  PAGE DE GARDE
+% =================================================
+\begin{titlepage}
+
+\begin{tikzpicture}[remember picture,overlay]
+    \IfFileExists{usthb_logo.jpg}{
+        \node[opacity=0.08] at (current page.center) {
+            \includegraphics[
+                width=\paperwidth,
+                height=\paperheight
+            ]{usthb_logo.jpg}
+        };
+    }{}
+\end{tikzpicture}
+
+\begin{center}
+
+\vspace*{0.3cm}
+
+\textbf{République Algérienne Démocratique et Populaire}\\
+\textbf{Ministère de l'Enseignement Supérieur et de la Recherche Scientifique}\\
+\textbf{Université des Sciences et de la Technologie Houari-Boumediene}\\
+\textbf{U.S.T.H.B}
+
+\vspace{0.7cm}
+
+\textbf{Faculté d'Informatique}\\
+\textbf{Master 2 -- Informatique Visuelle (MIV)}\\
+\textbf{Année universitaire : 2026--2027}
+
+\vspace{1cm}
+
+\Large\textbf{RAPPORT DE PROJET}
+
+\vspace{0.5cm}
+
+\begin{tikzpicture}
+    \node[
+        draw=black,
+        thick,
+        rounded corners=5pt,
+        inner sep=12pt,
+        fill=gray!10,
+        align=center,
+        text width=13cm
+    ] {
+        \Large\textbf{Théorie des jeux dans une métaheuristique}
+    };
+\end{tikzpicture}
+
+\vspace{0.7cm}
+
+\large\textbf{Partie A : État de l'art}
+
+\vspace{0.8cm}
+
+\normalsize
+\textbf{Sujet proposé par :}\\
+Dr Djamila Dahmani
+
+\vspace{0.8cm}
+
+\textbf{Réalisé par :}
+
+\vspace{0.3cm}
+
+\begin{tabular}{c}
+........................................................\\[0.3cm]
+........................................................\\[0.3cm]
+........................................................\\[0.3cm]
+........................................................
+\end{tabular}
+
+\vfill
+
+\textbf{Groupe :} ...............
+
+\vspace{0.3cm}
+
+\textbf{USTHB -- 2026/2027}
+
+\end{center}
+\end{titlepage}
+% =================================================
+%                 TABLE OF CONTENTS
+% =================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =================================================
+%                 INTRODUCTION
+% =================================================
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+Les métaheuristiques sont des méthodes d'optimisation permettant
+de résoudre des problèmes complexes. Parmi elles, les algorithmes
+génétiques (GA) s'inspirent des mécanismes de sélection naturelle
+et d'évolution. Toutefois, leur efficacité dépend notamment de
+l'équilibre entre exploration et exploitation, et peut être limitée
+par la perte de diversité et la convergence prématurée.
+
+La théorie des jeux offre un cadre mathématique permettant de
+modéliser les interactions stratégiques entre plusieurs agents.
+Son intégration dans les métaheuristiques peut ainsi contribuer
+à adapter les mécanismes de recherche et les décisions des individus.
+
+Cet état de l'art présente les principes des algorithmes génétiques
+et des modèles de théorie des jeux, puis analyse trois travaux
+scientifiques proposant différentes formes d'hybridation.
+
+% =================================================
+%                 STATE OF THE ART
+% =================================================
+\chapter{État de l'art}
+
+\section{Algorithmes génétiques et théorie des jeux}
+
+\subsection{Algorithmes génétiques (GA)}
+
+Les algorithmes génétiques sont des métaheuristiques évolutionnaires
+qui manipulent une population de solutions candidates, représentées
+par des chromosomes. Chaque solution est évaluée par une fonction
+de fitness. À chaque génération, les opérateurs de sélection,
+de croisement et de mutation permettent de produire une nouvelle
+population et d'améliorer progressivement les solutions.
+
+La sélection favorise les individus performants, le croisement
+combine leurs caractéristiques et la mutation introduit des
+modifications aléatoires. Cependant, une pression de sélection
+trop élevée ou une diversité insuffisante peuvent entraîner
+une convergence prématurée vers un optimum local.
+
+\subsection{Théorie des jeux}
+
+La théorie des jeux étudie les décisions de plusieurs joueurs
+dont les résultats dépendent de leurs stratégies et de leurs
+interactions. Un modèle de jeu repose principalement sur trois
+éléments : les joueurs, les stratégies disponibles et les gains
+(payoffs) associés aux interactions.
+
+Dans les métaheuristiques, les joueurs peuvent représenter des
+individus, des opérateurs ou des sous-populations. Les jeux
+coopératifs permettent de modéliser le partage d'informations,
+le dilemme du prisonnier représente des interactions stratégiques
+entre agents, tandis que la théorie des jeux évolutive étudie
+l'évolution des proportions de stratégies au cours du temps.
+Ces modèles peuvent notamment servir à contrôler la diversité
+et à adapter les mécanismes de recherche.
+
+% =================================================
+%             EXISTING APPROACHES
+% =================================================
+\section{Travaux scientifiques existants}
+
+\subsection{Approche 1 : A Hybrid Genetic Algorithm Based on
+Information Entropy and Game Theory (2020)}
+
+Li et Li (2020) proposent un algorithme génétique hybride
+combinant la théorie des jeux et l'entropie de l'information
+afin de limiter la convergence prématurée.
+
+L'approche repose sur trois sous-populations évoluant en parallèle :
+un algorithme génétique standard (SGA), un algorithme génétique
+parthénogénétique (PGA) et une approche hybride (SGA-PGA).
+L'entropie mesure la diversité des populations, tandis que la
+théorie des jeux organise leurs interactions à travers trois
+modes : coopération, compétition et coordination.
+
+L'évaluation utilise les fonctions de benchmark Rosenbrock,
+Rastrigin et Schaffer. Les auteurs rapportent une amélioration
+de la précision, de la stabilité et de la convergence par rapport
+aux méthodes génétiques de référence. Cette approche met en
+évidence l'intérêt de combiner la diversité des populations
+avec des interactions stratégiques entre sous-populations
+\cite{li2020}.
+
+\subsection{Approche 2 : Game Theory and Social Interaction for
+Selection and Crossover Pressure Control in Genetic Algorithms
+(2020)}
+
+Pereira et al. (2020) intègrent la théorie des jeux dans les
+phases de sélection et de croisement afin de contrôler la pression
+de sélection et de préserver la diversité.
+
+Leur première contribution, GASI (Genetic Algorithm with Social
+Interaction), propose deux variantes : GASI-POP, où tous les
+individus participent aux interactions sociales, et GASI-S,
+où seuls les individus sélectionnés lors des tournois y participent.
+
+La seconde contribution, GBX et GBX2 (Game-Based Crossover),
+considère les deux parents comme des joueurs participant à un
+dilemme du prisonnier répété. Les stratégies comprennent ALL-C,
+ALL-D, Tit-for-Tat et Random. Les gains obtenus influencent
+la génération des descendants. Les auteurs proposent également
+GBEM (Global Best Exploitation Mode) et SM (Scattering Mode).
+
+L'approche est évaluée sur dix problèmes d'optimisation continue
+avec contraintes, avec 60 exécutions indépendantes par configuration.
+GBX2 obtient les meilleures performances moyennes sur cinq
+problèmes, tandis que GASI n'apporte pas d'amélioration
+statistiquement significative de la qualité des solutions
+par rapport à la sélection génétique classique \cite{pereira2020}.
+
+\subsection{Approche 3 : Adaptive Bitterling Fish Optimization
+with Evolutionary Game Theory (2026)}
+
+Chen et al. (2026) proposent ABFO-EGT, une approche combinant
+l'optimisation inspirée du comportement des poissons Bitterling
+(BFO) et la théorie des jeux évolutive.
+
+Les individus sont considérés comme des agents adoptant des
+stratégies d'exploration globale et d'exploitation locale.
+La dynamique du réplicateur (Replicator Dynamics) utilise les
+gains obtenus pour mettre à jour les probabilités d'utilisation
+des stratégies. L'approche intègre également une stratégie de
+mutation symétrique et des mécanismes d'adaptation de paramètres.
+
+Les expériences portent sur 30 fonctions de benchmark CEC 2017
+et sur un problème réel de planification d'itinéraires pour des
+équipes de réparation d'urgence dans un réseau de gazoducs.
+Les auteurs rapportent les meilleures performances moyennes
+sur 29 des 30 fonctions étudiées. Bien que cette approche
+n'utilise pas un algorithme génétique, elle constitue une
+combinaison voisine intéressante pour étudier l'adaptation
+dynamique des stratégies de recherche \cite{abfo2026}.
+
+% =================================================
+%              COMPARISON
+% =================================================
+\section{Comparaison et discussion}
+
+Le tableau suivant synthétise les principales différences
+entre les trois approches étudiées.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des approches étudiées}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{
+    p{2.1cm}
+    p{1.5cm}
+    p{2.2cm}
+    X
+}
+\toprule
+\textbf{Approche} &
+\textbf{MH} &
+\textbf{Modèle de jeu} &
+\textbf{Mécanisme et objectif} \\
+\midrule
+
+Approche 1 &
+GA &
+Jeu entre sous-populations &
+Coopération, compétition et coordination pour gérer la diversité. \\
+
+Approche 2 &
+GA &
+Dilemme du prisonnier &
+Interactions entre individus pour influencer la sélection et le croisement. \\
+
+Approche 3 &
+BFO &
+Théorie des jeux évolutive &
+Dynamique du réplicateur pour adapter les stratégies d'exploration et d'exploitation. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ces travaux montrent que la théorie des jeux peut intervenir
+à différents niveaux d'une métaheuristique. La première approche
+agit sur les interactions entre sous-populations, tandis que
+la deuxième modifie directement les mécanismes de sélection
+et de croisement du GA. La troisième adopte une logique différente
+en faisant évoluer les probabilités des stratégies selon les gains
+obtenus.
+
+Les deux premières approches sont directement fondées sur les
+algorithmes génétiques. La troisième, bien qu'utilisant une autre
+métaheuristique, apporte une perspective complémentaire sur
+l'adaptation dynamique des stratégies. Ces mécanismes peuvent
+constituer des pistes pour concevoir une hybridation adaptée
+au GA, tout en tenant compte de leur coût de calcul et de leurs
+limites expérimentales.
+
+% =================================================
+%                 CONCLUSION
+% =================================================
+\section*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+L'étude des différentes approches montre que la théorie des jeux peut être intégrée à une métaheuristique de plusieurs manières, notamment au niveau de la sélection, du croisement ou de la gestion des interactions entre populations. Les travaux analysés mettent en évidence son potentiel pour améliorer l'équilibre entre exploration et exploitation et préserver la diversité de la population. Toutefois, les résultats dépendent du modèle de jeu adopté et de son mécanisme d'intégration dans l'algorithme.
+
+Ces travaux constituent ainsi une base pour la suite de notre étude, qui portera sur la définition d'un modèle de théorie des jeux adapté à l'algorithme génétique, ainsi que sur sa formalisation mathématique..
+
+
+
+% =================================================
+%              PARTIE B : MODÉLISATION
+% =================================================
+\chapter{Modélisation}
+
+\section{Algorithme génétique de base}
+
+\subsection{Principe général}
+
+L'algorithme génétique (GA) est une métaheuristique évolutionnaire
+qui fait évoluer une population de solutions candidates, appelées
+individus ou chromosomes. À chaque génération, les individus sont
+évalués par une fonction de fitness, puis une nouvelle population
+est construite à l'aide des opérateurs de sélection, de croisement
+et de mutation. L'objectif est d'améliorer progressivement la qualité
+des solutions tout en conservant une diversité suffisante pour
+explorer l'espace de recherche.
+
+\subsection{Notations}
+
+Dans la suite du rapport, nous utilisons les notations suivantes :
+
+\begin{itemize}
+    \item $\Omega$ : espace de recherche ;
+    \item $f : \Omega \rightarrow \mathbb{R}$ : fonction objectif
+    (fitness) à minimiser ;
+    \item $N$ : taille de la population ;
+    \item $T$ : nombre maximal de générations ;
+    \item $t \in \{0, \dots, T\}$ : indice de la génération courante ;
+    \item $P_t = \{x_1^t, \dots, x_N^t\}$ : population à la
+    génération $t$, avec $x_i^t \in \Omega$ ;
+    \item $p_c$ et $p_m$ : probabilités de croisement et de mutation.
+\end{itemize}
+
+Le meilleur individu de la génération $t$ est noté
+$x^{*}_t = \arg\min_{x \in P_t} f(x)$.
+
+\subsection{Déroulement de l'algorithme}
+
+L'algorithme de base suit les étapes suivantes :
+
+\begin{enumerate}
+    \item \textbf{Initialisation} : génération aléatoire de la
+    population initiale $P_0$ ;
+    \item \textbf{Évaluation} : calcul de $f(x_i^t)$ pour tout
+    individu de $P_t$ ;
+    \item \textbf{Sélection} : choix de parents dans $P_t$ en
+    favorisant les individus ayant la meilleure fitness ;
+    \item \textbf{Croisement} : combinaison de deux parents, avec
+    la probabilité $p_c$, pour produire des descendants ;
+    \item \textbf{Mutation} : modification aléatoire des
+    descendants, avec la probabilité $p_m$ ;
+    \item \textbf{Remplacement} : construction de la population
+    $P_{t+1}$ à partir des descendants (avec conservation éventuelle
+    du meilleur individu) ;
+    \item \textbf{Arrêt} : si $t = T$, l'algorithme retourne
+    $x^{*}_T$, sinon on repart à l'étape 2 avec $t \leftarrow t+1$.
+\end{enumerate}
+
+\subsection{Limites de la version de base}
+
+Dans le GA classique, les opérateurs de croisement et de mutation
+ainsi que leurs paramètres ($p_c$, $p_m$) sont choisis une fois pour
+toutes avant l'exécution. Or, le besoin d'exploration est plus
+important au début de la recherche, alors que l'exploitation devient
+prioritaire en fin d'exécution. Un choix figé ne permet pas de suivre
+cette évolution et peut entraîner une convergence prématurée vers un
+optimum local. Cette limite motive l'introduction d'un modèle de
+théorie des jeux, présenté dans la section suivante, afin d'adapter
+dynamiquement l'usage des opérateurs au cours des générations.
+
+
+\section{Modèle de jeu retenu}
+
+\subsection{Théorie des jeux évolutive}
+
+La théorie des jeux évolutive étudie l'évolution, au cours du temps,
+des proportions de stratégies au sein d'une population de joueurs.
+Contrairement à la théorie des jeux classique, elle ne suppose pas
+que les joueurs sont parfaitement rationnels : une stratégie qui
+procure un gain supérieur à la moyenne est simplement adoptée par une
+part croissante de la population, tandis qu'une stratégie moins
+performante voit sa part diminuer.
+
+Ce principe est analogue à la sélection naturelle des algorithmes
+génétiques. Il convient donc naturellement au contrôle adaptatif
+d'un GA, où l'on souhaite favoriser les mécanismes de recherche qui
+se montrent efficaces à un instant donné.
+
+\subsection{Formalisation générale du jeu}
+
+Le jeu est défini par le triplet $\mathcal{G} = (J, S, u)$ où :
+
+\begin{itemize}
+    \item $J$ est l'ensemble des joueurs ;
+    \item $S = \{s_1, \dots, s_K\}$ est l'ensemble fini des
+    stratégies disponibles ;
+    \item $u_i(t) \in \mathbb{R}^{+}$ est le gain (payoff) obtenu par
+    la stratégie $s_i$ à la génération $t$.
+\end{itemize}
+
+L'état du jeu à la génération $t$ est décrit par le vecteur des
+proportions
+\[
+p(t) = \bigl(p_1(t), \dots, p_K(t)\bigr), \qquad
+p_i(t) \geq 0, \qquad \sum_{i=1}^{K} p_i(t) = 1,
+\]
+où $p_i(t)$ représente la proportion de joueurs adoptant la
+stratégie $s_i$. Le gain moyen de la population est
+\[
+\bar{u}(t) = \sum_{i=1}^{K} p_i(t)\, u_i(t).
+\]
+
+\subsection{Dynamique du réplicateur}
+
+L'évolution des proportions est régie par la dynamique du
+réplicateur (Replicator Dynamics). Sous sa forme continue, elle
+s'écrit
+\[
+\dot{p}_i(t) = p_i(t)\,\bigl(u_i(t) - \bar{u}(t)\bigr).
+\]
+Une stratégie dont le gain dépasse le gain moyen voit donc sa
+proportion augmenter, et inversement.
+
+Dans un algorithme génétique, le temps est discret : chaque
+génération constitue une manche du jeu. Nous utilisons la version
+discrète
+\[
+p_i(t+1) = p_i(t)\,\frac{u_i(t)}{\bar{u}(t)},
+\]
+qui conserve la contrainte $\sum_i p_i(t+1) = 1$ et nécessite des
+gains strictement positifs. Cette condition sera assurée par la
+normalisation des gains définie dans la section sur les fonctions de
+gain.
+
+\subsection{Correspondance avec l'algorithme génétique}
+
+Le jeu est rejoué à chaque génération du GA. La correspondance entre
+les deux modèles est la suivante :
+
+\begin{itemize}
+    \item une génération du GA correspond à une manche du jeu ;
+    \item les stratégies $s_i$ correspondent aux modes de variation
+    (croisement et mutation) utilisables par le GA ;
+    \item le gain $u_i(t)$ mesure l'amélioration de la fitness
+    obtenue grâce au mode de variation $s_i$ ;
+    \item la proportion $p_i(t)$ détermine la fréquence d'utilisation
+    de la stratégie $s_i$ lors de la génération suivante.
+\end{itemize}
+
+La définition précise des joueurs, des stratégies et des gains fait
+l'objet des sections suivantes.
+
+
+
+\section{Joueurs du jeu}
+
+Dans notre modèle, les joueurs sont les individus de la population
+courante. L'ensemble des joueurs à la génération $t$ est
+\[
+J_t = \{1, \dots, N\},
+\]
+où le joueur $k$ est associé à l'individu $x_k^t \in P_t$.
+
+\subsection{Rôle d'un joueur}
+
+À chaque génération, chaque joueur doit produire un descendant. Pour
+cela, il choisit une stratégie $s_i \in S$, c'est-à-dire un mode de variation (croisement et mutation)
+, selon la distribution de probabilités
+$p(t) = (p_1(t), \dots, p_K(t))$. La proportion $p_i(t)$ correspond
+ainsi à la part des joueurs qui adoptent la stratégie $s_i$, et le
+nombre de joueurs utilisant $s_i$ est en espérance
+\[
+\mathbb{E}\bigl[n_i(t)\bigr] = N \, p_i(t).
+\]
+
+\subsection{Justification du choix}
+
+Les travaux existants proposent d'autres types de joueurs :
+sous-populations en interaction \cite{li2020} ou parents d'un
+croisement \cite{pereira2020}. Nous retenons les individus de la
+population pour trois raisons :
+
+\begin{itemize}
+    \item ils sont les acteurs qui subissent réellement les
+    opérateurs de variation ;
+    \item leur nombre $N$ est constant, ce qui rend les proportions
+    $p_i(t)$ directement interprétables ;
+    \item ce choix correspond au cadre de la théorie des jeux
+    évolutive, où une population de joueurs répartis entre plusieurs
+    stratégies évolue au cours du temps.
+\end{itemize}
+
+
+
+
+
+\section{Stratégies du jeu}
+
+Chaque joueur choisit une stratégie parmi un ensemble fini
+$S = \{s_1, s_2, s_3\}$, soit $K = 3$. Une stratégie représente un
+mode de variation complet, c'est-à-dire un croisement suivi d'une
+mutation, qui correspond à un comportement de recherche donné. Nous
+distinguons trois comportements : l'exploration, l'équilibre et
+l'exploitation.
+
+\subsection{Définition des stratégies}
+
+\begin{itemize}
+    \item $s_1$ \textbf{(exploration)} : forte recombinaison et
+    mutation importante. Les descendants s'éloignent de leurs parents,
+    ce qui permet de visiter de nouvelles régions de l'espace de
+    recherche et de préserver la diversité.
+    \item $s_2$ \textbf{(équilibre)} : recombinaison et mutation
+    modérées. Cette stratégie assure un compromis entre découverte
+    de nouvelles régions et amélioration des solutions existantes.
+    \item $s_3$ \textbf{(exploitation)} : recombinaison conservatrice
+    et mutation faible. Les descendants restent proches de leurs
+    parents, ce qui permet d'affiner les meilleures solutions
+    trouvées.
+\end{itemize}
+
+\subsection{Paramétrage}
+
+Chaque stratégie $s_i$ est caractérisée par un triplet de paramètres
+$(p_c^{(i)}, p_m^{(i)}, \delta_i)$ où :
+
+\begin{itemize}
+    \item $p_c^{(i)}$ est la probabilité de croisement ;
+    \item $p_m^{(i)}$ est la probabilité de mutation ;
+    \item $\delta_i$ est l'amplitude de la mutation (écart-type de la
+    perturbation pour les problèmes continus, nombre d'éléments
+    modifiés pour les problèmes combinatoires).
+\end{itemize}
+
+Les stratégies sont ordonnées de la plus exploratrice à la plus
+exploitante :
+\[
+p_m^{(1)} > p_m^{(2)} > p_m^{(3)}, \qquad
+\delta_1 > \delta_2 > \delta_3 .
+\]
+
+\begin{table}[H]
+\centering
+\caption{Caractéristiques des stratégies}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Stratégie} & \textbf{Comportement} &
+$\boldsymbol{p_c^{(i)}}$ & $\boldsymbol{p_m^{(i)}}$ &
+$\boldsymbol{\delta_i}$ \\
+\midrule
+$s_1$ & Exploration  & élevée  & élevée  & grande \\
+$s_2$ & Équilibre    & moyenne & moyenne & moyenne \\
+$s_3$ & Exploitation & moyenne & faible  & petite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les valeurs numériques de ces paramètres seront fixées lors de
+l'implémentation, puis étudiées dans l'analyse de sensibilité.
+
+\subsection{Justification}
+
+Ce choix de stratégies traduit directement la question de la
+répartition de l'effort entre exploration et exploitation, au c\oe ur
+des métaheuristiques. Il rejoint la distinction entre exploration
+globale et exploitation locale adoptée dans \cite{abfo2026}. Il ne
+dépend pas de la représentation des solutions : seuls les paramètres
+changent d'un type de problème à l'autre, ce qui permet d'appliquer le
+même modèle à des problèmes continus et combinatoires. Enfin, le
+nombre réduit de stratégies ($K = 3$) facilite l'interprétation de
+l'évolution de leurs proportions au cours des générations.
+
+
+\section{Fonctions de gain}
+
+Le gain $u_i(t)$ mesure l'efficacité de la stratégie $s_i$ durant la
+génération $t$. Il est utilisé directement par la dynamique du
+réplicateur pour mettre à jour les proportions $p_i(t)$.
+
+\subsection{Amélioration individuelle}
+
+Soit $I_i(t)$ l'ensemble des joueurs ayant adopté la stratégie $s_i$
+à la génération $t$, et $n_i(t) = |I_i(t)|$ son effectif. Pour un
+joueur $k \in I_i(t)$, on note $x_k^{\mathrm{par}}$ le meilleur de
+ses deux parents et $x_k^{\mathrm{enf}}$ le descendant produit. Le
+problème étant un problème de minimisation, l'amélioration obtenue est
+\[
+\Delta_k(t) = \max\Bigl(0,\; f\bigl(x_k^{\mathrm{par}}\bigr)
+- f\bigl(x_k^{\mathrm{enf}}\bigr)\Bigr).
+\]
+La comparaison avec le meilleur parent garantit qu'une amélioration
+n'est comptabilisée que si le descendant surpasse réellement ses deux
+parents, et la valeur $\max(0,\cdot)$ évite de compter une dégradation
+comme un gain négatif.
+
+\subsection{Gain moyen d'une stratégie}
+
+Le gain brut de la stratégie $s_i$ est la moyenne des améliorations
+de ses joueurs :
+\[
+g_i(t) = \frac{1}{n_i(t)} \sum_{k \in I_i(t)} \Delta_k(t),
+\qquad n_i(t) > 0 .
+\]
+L'utilisation d'une moyenne et non d'une somme évite de favoriser
+une stratégie uniquement parce qu'elle est utilisée par un plus grand
+nombre de joueurs.
+
+\subsection{Normalisation}
+
+L'ordre de grandeur de $g_i(t)$ dépend du problème (par exemple, les
+valeurs de la fonction de Rastrigin ne sont pas comparables à celles
+d'un problème de sac à dos) et diminue au fil des générations. Nous
+normalisons donc le gain par l'étendue de la fitness dans la
+population courante :
+\[
+\tilde{g}_i(t) = \min\!\left(1,\;
+\frac{g_i(t)}{f_{\max}(t) - f_{\min}(t) + \eta}\right),
+\]
+où $f_{\max}(t)$ et $f_{\min}(t)$ sont les valeurs extrêmes de $f$
+dans $P_t$, et $\eta > 0$ est une constante très petite évitant la
+division par zéro lorsque la population est homogène. Le gain
+normalisé est sans unité et vérifie $\tilde{g}_i(t) \in [0,1]$.
+
+Enfin, la dynamique du réplicateur exige des gains strictement
+positifs. Le gain final de la stratégie $s_i$ est donc
+\[
+u_i(t) = \varepsilon + \tilde{g}_i(t),
+\]
+avec $\varepsilon > 0$ petit, ce qui garantit
+$u_i(t) \in [\varepsilon,\, 1+\varepsilon]$.
+
+\subsection{Cas d'une stratégie non utilisée}
+
+Si aucun joueur n'a adopté la stratégie $s_i$ durant la génération
+$t$ ($n_i(t)=0$), son gain ne peut pas être évalué. Dans ce cas, on
+conserve le dernier gain connu :
+\[
+u_i(t) = u_i(t-1), \qquad u_i(-1) = 1 + \varepsilon .
+\]
+Ainsi, une stratégie qui n'a simplement pas été tirée n'est pas
+pénalisée à tort.
+
+
+
+
+\section{Règles de décision et de mise à jour}
+
+\subsection{Règle de décision}
+
+À chaque génération $t$, chaque joueur $k \in J_t$ choisit sa
+stratégie par tirage aléatoire selon la distribution
+$p(t) = (p_1(t), \dots, p_K(t))$ :
+\[
+\Pr\bigl(\text{le joueur } k \text{ choisit } s_i\bigr) = p_i(t).
+\]
+Ce tirage permet à chaque stratégie d'être évaluée en proportion de
+son importance, y compris celles dont la proportion est faible. Au
+départ, aucune stratégie n'est favorisée :
+\[
+p_i(0) = \frac{1}{K}, \qquad i = 1, \dots, K .
+\]
+
+\subsection{Règle de mise à jour}
+
+Après la production des descendants, les gains $u_i(t)$ sont calculés
+(section précédente), puis les proportions sont mises à jour en deux
+temps.
+
+\paragraph{Dynamique du réplicateur lissée.}
+La version discrète de la dynamique du réplicateur, présentée dans la
+section « Modèle de jeu retenu », est modulée par un taux
+d'apprentissage $\alpha \in\,]0,1]$ :
+\[
+\tilde{p}_i(t+1) = p_i(t)\left[1 + \alpha\left(
+\frac{u_i(t)}{\bar{u}(t)} - 1\right)\right],
+\qquad
+\bar{u}(t) = \sum_{j=1}^{K} p_j(t)\,u_j(t).
+\]
+Une stratégie dont le gain dépasse le gain moyen voit donc sa
+proportion augmenter, et inversement. Pour $\alpha = 1$, on retrouve
+exactement la dynamique du réplicateur. Cette forme conserve la somme
+à 1, car $\sum_i p_i(t)\,u_i(t)/\bar{u}(t) = 1$, et reste strictement
+positive puisque les gains sont strictement positifs.
+
+\paragraph{Plancher de diversité.}
+Pour qu'aucune stratégie ne disparaisse définitivement, on impose une
+proportion minimale $p_{\min}$ avec $0 < p_{\min} < 1/K$ :
+\[
+p_i(t+1) = p_{\min} + \bigl(1 - K\,p_{\min}\bigr)\,\tilde{p}_i(t+1).
+\]
+On vérifie que $p_i(t+1) \geq p_{\min}$ et
+$\sum_i p_i(t+1) = 1$.
+
+\subsection{Rôle des deux garde-fous}
+
+Sans correction, une stratégie qui obtient un gain élevé de façon
+précoce (typiquement l'exploitation, dont les petites modifications
+améliorent vite les solutions) verrait sa proportion croître très
+rapidement, au détriment de l'exploration, ce qui reproduirait le
+risque de convergence prématurée que l'on cherche à éviter. Le taux
+$\alpha$ rend l'évolution progressive, et le plancher $p_{\min}$
+conserve une part d'exploration à tout moment, de sorte que celle-ci
+puisse redevenir avantageuse si le gain des autres stratégies
+diminue.
+
+\subsection{Déroulement d'une génération}
+
+Une génération de l'algorithme hybride se déroule ainsi :
+
+\begin{enumerate}
+    \item chaque joueur tire une stratégie $s_i$ selon $p(t)$ ;
+    \item il produit un descendant en appliquant le croisement et la
+    mutation de paramètres $(p_c^{(i)}, p_m^{(i)}, \delta_i)$ ;
+    \item les gains $u_i(t)$ sont calculés pour chaque stratégie ;
+    \item les proportions $p(t+1)$ sont mises à jour ;
+    \item la population $P_{t+1}$ est construite et la génération
+    suivante commence.
+\end{enumerate}
+
+\subsection{Limites du modèle}
+
+L'interaction stratégique est ici indirecte : le gain d'une stratégie
+est calculé à partir de ses propres résultats et comparé au gain
+moyen de la population, et non à partir d'un affrontement direct entre
+joueurs. De plus, le gain mesure l'amélioration immédiate, ce qui peut
+favoriser l'exploitation ; les paramètres $\alpha$ et $p_{\min}$
+atténuent ce biais sans le supprimer. Leur effet sera étudié dans
+l'analyse de sensibilité.
+
+
+
+\section{Apport de la théorie des jeux à l'algorithme}
+
+\subsection{Ce que le jeu modifie dans le GA}
+
+L'algorithme hybride conserve la structure du GA de base. La seule
+modification concerne la manière de choisir les paramètres de
+variation : au lieu d'être fixés avant l'exécution, ils sont
+déterminés à chaque génération par le jeu. Le tableau suivant résume
+la différence.
+
+\begin{table}[H]
+\centering
+\caption{GA de base et GA hybride}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{
+    p{3.2cm}
+    X
+    X
+}
+\toprule
+\textbf{Élément} & \textbf{GA de base} & \textbf{GA hybride} \\
+\midrule
+Paramètres $(p_c, p_m, \delta)$ &
+Fixes pendant toute l'exécution &
+Choisis par chaque joueur selon sa stratégie $s_i$ \\
+
+Évolution des paramètres &
+Aucune &
+Pilotée par les proportions $p_i(t)$ \\
+
+Information utilisée &
+Fitness uniquement &
+Fitness et gains $u_i(t)$ des stratégies \\
+
+Calculs supplémentaires &
+Aucun &
+Calcul des gains et mise à jour de $p(t)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pour que la comparaison soit équitable, le GA de base utilise les
+paramètres de la stratégie d'équilibre $s_2$ :
+$(p_c^{(2)}, p_m^{(2)}, \delta_2)$. Les deux algorithmes ne diffèrent
+alors que par le mécanisme d'adaptation issu du jeu.
+
+\subsection{Mécanisme d'amélioration attendu}
+
+L'hybridation agit sur le compromis entre exploration et
+exploitation, de la façon suivante :
+
+\begin{itemize}
+    \item \textbf{Adaptation au cours de la recherche} : lorsque les
+    stratégies exploratrices produisent les meilleures améliorations,
+    leur proportion augmente. Lorsque la population converge et que
+    les petites modifications deviennent plus efficaces, la
+    proportion de l'exploitation augmente à son tour.
+    \item \textbf{Réduction du réglage manuel} : le GA de base
+    dépend fortement du choix de $p_c$ et $p_m$, qui varie d'un
+    problème à l'autre. Le jeu ajuste automatiquement la répartition
+    entre trois comportements.
+    \item \textbf{Limitation de la convergence prématurée} : le
+    plancher $p_{\min}$ garantit qu'une part d'exploration subsiste
+    jusqu'à la fin de l'exécution.
+\end{itemize}
+
+Ces effets sont des hypothèses de conception. Leur réalité sera
+évaluée expérimentalement par comparaison avec le GA de base
+(moyennes, écarts-types et test statistique de Wilcoxon).
+
+\subsection{Justification du modèle}
+
+La théorie des jeux évolutive est adaptée à ce problème pour les
+raisons suivantes :
+
+\begin{itemize}
+    \item \textbf{Cohérence avec le GA} : la sélection basée sur le
+    gain suit le même principe que la sélection naturelle, ce qui
+    rend l'hybridation naturelle ;
+    \item \textbf{Dynamique explicite} : la dynamique du réplicateur
+    fournit une règle de mise à jour simple, dont la conservation de
+    la somme des proportions peut être démontrée ;
+    \item \textbf{Interprétabilité} : l'évolution des proportions
+    $p_i(t)$ peut être tracée génération par génération, ce qui
+    permet d'analyser le comportement de l'algorithme ;
+    \item \textbf{Indépendance vis-à-vis du problème} : le modèle ne
+    dépend pas de la représentation des solutions, puisque seuls les
+    paramètres des stratégies changent d'un problème à l'autre.
+\end{itemize}
+
+\subsection{Coût et limites}
+
+Le surcoût de l'hybridation est faible : le calcul des gains et la
+mise à jour des proportions ont une complexité en $O(N)$ par
+génération, négligeable devant le coût des évaluations de la
+fonction $f$. En revanche, le modèle introduit de nouveaux
+paramètres ($\alpha$, $p_{\min}$, $\varepsilon$, $\eta$) à régler.
+Il est également possible que, pour des problèmes simples où un
+réglage fixe convient déjà, l'adaptation n'apporte pas de gain
+significatif, voire introduise du bruit. Ces cas seront discutés dans
+l'analyse des résultats.
+
+
+
+
+
+% =================================================
+%              PARTIE C : IMPLÉMENTATION
+% =================================================
+\chapter{Implémentation}
+
+Ce chapitre présente l'implémentation en Python du GA de base et du
+GA hybride décrits dans le chapitre précédent. Le code a été écrit de
+façon minimale, avec la seule bibliothèque \texttt{numpy}, afin que
+chaque formule du modèle soit facilement reconnaissable dans le code.
+
+\section{Structure du code}
+
+Le code est réparti en trois fichiers :
+
+\begin{itemize}
+    \item \texttt{problems.py} : fonctions de test à minimiser,
+    \emph{Sphere} et \emph{Rastrigin}, définies sur
+    $[-5{,}12\,;\,5{,}12]^d$, avec un optimum global $f(0)=0$ ;
+    \item \texttt{ga.py} : définition des stratégies et fonction
+    \texttt{run()}, qui exécute soit le GA de base, soit le GA
+    hybride ;
+    \item \texttt{main.py} : script qui lance les deux algorithmes sur
+    les deux problèmes et affiche les résultats.
+\end{itemize}
+
+\section{Fonctions principales}
+
+\begin{itemize}
+    \item \texttt{tournament(fit, rng, k=2)} : sélection par tournoi
+    de taille 2, qui retourne l'indice de l'individu ayant la plus
+    petite fitness parmi deux individus tirés au hasard ;
+    \item \texttt{make\_child(p1, p2, strat, lb, ub, rng)} : produit
+    un descendant à partir de deux parents et d'une stratégie
+    $(p_c, p_m, \delta)$. Avec la probabilité $p_c$, on applique un
+    croisement arithmétique $x = a\,x^{(1)} + (1-a)\,x^{(2)}$, avec
+    $a$ tiré uniformément dans $[0,1]$ pour chaque gène ; sinon, le
+    descendant est une copie du premier parent. Chaque gène est
+    ensuite muté avec la probabilité $p_m$ en lui ajoutant un bruit
+    gaussien d'écart-type $\delta\,(ub - lb)$, puis ramené dans les
+    bornes du domaine ;
+    \item \texttt{run(f, lb, ub, dim, N, T, hybrid, \dots)} : boucle
+    principale. Avec \texttt{hybrid=False}, tous les individus
+    utilisent la stratégie $s_2$, ce qui donne le GA de base. Avec
+    \texttt{hybrid=True}, la stratégie de chaque individu est tirée
+    selon $p(t)$ et les proportions sont mises à jour à chaque
+    génération. La fonction retourne le meilleur individu,
+    l'historique de la meilleure fitness et l'historique de $p(t)$,
+    utilisés pour l'analyse des résultats.
+\end{itemize}
+
+Le remplacement est générationnel avec élitisme : le meilleur
+individu de $P_t$ remplace le plus mauvais descendant dans $P_{t+1}$.
+
+\section{Correspondance entre le modèle et le code}
+
+\begin{table}[H]
+\centering
+\caption{Correspondance entre les formules et le code}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{p{5.2cm} X}
+\toprule
+\textbf{Élément du modèle} & \textbf{Code (\texttt{ga.py})} \\
+\midrule
+Stratégies $(p_c^{(i)}, p_m^{(i)}, \delta_i)$ &
+\texttt{STRATEGIES} (liste de trois triplets) \\
+Proportions initiales $p_i(0) = 1/K$ &
+\texttt{p = np.full(K, 1/K)} \\
+Gain initial $u_i(-1) = 1+\varepsilon$ &
+\texttt{u = np.full(K, 1+eps)} \\
+Tirage de $s_i$ selon $p(t)$ &
+\texttt{rng.choice(K, size=N, p=p)} \\
+$\Delta_k = \max(0, f(x^{\mathrm{par}}_k) - f(x^{\mathrm{enf}}_k))$ &
+\texttt{max(0, min(fit[i], fit[j]) - child\_fit[k])} \\
+$g_i$, puis $\tilde g_i = \min(1, g_i/(f_{\max}-f_{\min}+\eta))$ &
+\texttt{min(1, gain[used].mean() / span)} \\
+$u_i = \varepsilon + \tilde g_i$ (ou $u_i(t-1)$ si $n_i = 0$) &
+\texttt{u[i] = eps + ...}, mis à jour seulement si \texttt{used.any()} \\
+$\bar u = \sum_j p_j u_j$ &
+\texttt{u\_bar = np.dot(p, u)} \\
+$\tilde p_i = p_i[1 + \alpha(u_i/\bar u - 1)]$ &
+\texttt{p\_tilde = p * (1 + alpha*(u/u\_bar - 1))} \\
+$p_i = p_{\min} + (1 - K p_{\min})\,\tilde p_i$ &
+\texttt{p = p\_min + (1 - K*p\_min) * p\_tilde} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Valeurs des paramètres}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres des stratégies}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Stratégie} & \textbf{Comportement} & $p_c$ & $p_m$ & $\delta$ \\
+\midrule
+$s_1$ & Exploration  & 0,9 & 0,30 & 0,50 \\
+$s_2$ & Équilibre    & 0,8 & 0,10 & 0,10 \\
+$s_3$ & Exploitation & 0,7 & 0,02 & 0,01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'amplitude $\delta$ est exprimée en fraction de l'étendue du domaine.
+Les autres paramètres par défaut sont : $N = 50$, $T = 200$,
+dimension $d = 10$, $\alpha = 0{,}3$, $p_{\min} = 0{,}05$,
+$\varepsilon = 10^{-3}$ et $\eta = 10^{-12}$. Le GA de base utilise
+les paramètres de $s_2$.
+
+\section{Pseudo-code du GA hybride}
+
+\begin{small}
+\begin{verbatim}
+Entrées : f, N, T, strategies s1..sK, alpha, p_min, eps, eta
+P <- N individus aléatoires ; p_i <- 1/K ; u_i <- 1 + eps
+pour t = 0 .. T-1 :
+    pour chaque joueur k = 1..N :
+        tirer une stratégie s_i selon p
+        choisir deux parents par tournoi
+        enfant <- croisement(p_c^i) puis mutation(p_m^i, delta_i)
+        Delta_k <- max(0, f(meilleur parent) - f(enfant))
+    pour chaque stratégie i :
+        si n_i > 0 :
+            g_i <- moyenne des Delta_k des joueurs de s_i
+            u_i <- eps + min(1, g_i / (f_max - f_min + eta))
+    u_bar <- somme p_i u_i
+    p_i <- p_i [1 + alpha (u_i / u_bar - 1)]
+    p_i <- p_min + (1 - K p_min) p_i
+    P <- enfants, le meilleur de P remplaçant le pire enfant
+retourner le meilleur individu, historique de f*, historique de p
+\end{verbatim}
+\end{small}
+
+\section{Premiers résultats}
+
+Une exécution de \texttt{main.py} (graine fixée, $d = 10$, $N = 50$,
+$T = 200$) donne les résultats suivants :
+
+\begin{table}[H]
+\centering
+\caption{Meilleure fitness finale (une exécution)}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Problème} & \textbf{GA de base} & \textbf{GA hybride} &
+$\boldsymbol{p}$ \textbf{final} $(s_1, s_2, s_3)$ \\
+\midrule
+Sphere    & $5{,}98\times10^{-3}$ & $6{,}58\times10^{-4}$ & (0,22 ; 0,41 ; 0,37) \\
+Rastrigin & $5{,}48$              & $3{,}86$              & (0,16 ; 0,30 ; 0,55) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ces résultats, obtenus sur une seule exécution, indiquent seulement
+que l'implémentation fonctionne. La comparaison rigoureuse (plusieurs
+exécutions, moyennes, écarts-types et test de Wilcoxon) fait l'objet
+de la partie suivante.
+
+
+
+% =================================================
+%                 REFERENCES
+% =================================================
+\begin{thebibliography}{9}
+\small
+
+\bibitem{li2020}
+Li, J., \& Li, L. (2020).
+\textit{A Hybrid Genetic Algorithm Based on Information
+Entropy and Game Theory}.
+IEEE Access, 8, 36602--36611.
+\url{https://doi.org/10.1109/ACCESS.2020.2971060}
+
+\bibitem{pereira2020}
+Pereira, R. L., Souza, D. L., Mollinetti, M. A. F.,
+Serra Neto, M. T. R., Yasojima, E. K. K., Teixeira, O. N.,
+\& de Oliveira, R. C. L. (2020).
+\textit{Game Theory and Social Interaction for Selection
+and Crossover Pressure Control in Genetic Algorithms:
+An Empirical Analysis to Real-Valued Constrained Optimization}.
+IEEE Access, 8, 144839--144865.
+\url{https://doi.org/10.1109/ACCESS.2020.3014577}
+
+\bibitem{abfo2026}
+Chen, S., Chen, C., Liu, J., Wang, X., Xu, Z., Liu, Y.,
+Liang, H., Zhang, L., \& Liu, Y. (2026).
+\textit{Adaptive Bitterling Fish Optimization with
+Evolutionary Game Theory: For Cross-Regional Emergency
+Repair Path Planning}.
+Symmetry, 18(7), 1240.
+\url{https://doi.org/10.3390/sym18071240}
+
+\end{thebibliography}
+
+\end{document}
