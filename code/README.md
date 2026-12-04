@@ -23,7 +23,8 @@ implémenté dans `stats_utils.py` (bibliothèque standard + NumPy).
 | `ga_combinatorial.py` | Opérateurs sac à dos / TSP, stratégies fixes, référence 2-opt |
 | `stats_utils.py` | Wilcoxon apparié, taille d'effet, indicateurs |
 | `run_experiments.py` | Expériences complètes (30 exécutions par configuration) |
-| `make_plots.py` | Figures de convergence, stratégies et sensibilité |
+| `make_plots.py` | Figures de convergence, stratégies et sensibilité (planches du rapport) |
+| `make_readme_figures.py` | Versions « une image par panneau » lisibles sur GitHub |
 | `make_tables.py` | Tableaux LaTeX à partir de `results/summary.json` |
 | `check_report.py` | Vérification statique de `main.tex` (sans compilateur TeX) |
 
@@ -51,7 +52,8 @@ Les résultats sont écrits dans `code/results/` :
   Wilcoxon et étude de sensibilité ;
 - `tab_*.tex` : tableaux inclus dans le rapport.
 
-Les figures sont écrites dans `../figures/` :
+Les figures du rapport (planches multi-panneaux 300 dpi) sont écrites dans
+`../figures/` :
 
 | Figure | Contenu |
 | --- | --- |
@@ -60,6 +62,13 @@ Les figures sont écrites dans `../figures/` :
 | `../figures/strategy_evolution.png` | Évolution des proportions de stratégies $p_1, p_2, p_3$ |
 | `../figures/fixed_vs_hybrid.png` | Stratégies fixes $s_1, s_2, s_3$ contre GA hybride |
 | `../figures/sensitivity_alpha_pmin.png` | Sensibilité à $\alpha$ et $p_{\min}$ |
+
+Les mêmes courbes, une image par panneau et lisibles sur GitHub
+(`../figures/readme_*.png`) :
+
+```bash
+python3 make_readme_figures.py
+```
 
 Elles sont intégrées dans le rapport (`main.tex`) et affichées dans le
 [README principal](../README.md).
