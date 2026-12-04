@@ -1,0 +1,32 @@
+\begin{table}[H]
+\centering
+\caption{Comparaison GA de base / GA hybride (30 exécutions appariées par instance).}
+\label{tab:main-results}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Instance} & \textbf{GA de base} & \textbf{GA hybride} &
+\textbf{Succ. base} & \textbf{Succ. hyb.} & $\boldsymbol{p}$ & $\boldsymbol{r_{rb}}$ \\
+ & (moy. $\pm$ $\sigma$) & (moy. $\pm$ $\sigma$) & (\%) & (\%) & (Wilcoxon) & \\
+\midrule
+\multicolumn{7}{l}{\textit{Fonctions continues}} \\
+\quad Sphere (10D) & $6,02\!\times\!10^{-3}$ $\pm$ $2,22\!\times\!10^{-3}$ & $4,12\!\times\!10^{-3}$ $\pm$ $2,06\!\times\!10^{-3}$ & 96,7 & 100,0 & 0,0042 & 0,60 \\
+\quad Rastrigin (10D) & $6,54\!\times\!10^{0}$ $\pm$ $1,95\!\times\!10^{0}$ & $3,70\!\times\!10^{0}$ $\pm$ $1,72\!\times\!10^{0}$ & 3,3 & 26,7 & $<10^{-4}$ & 0,94 \\
+\quad Rosenbrock (10D) & $8,71\!\times\!10^{0}$ $\pm$ $5,88\!\times\!10^{-1}$ & $9,18\!\times\!10^{0}$ $\pm$ $1,64\!\times\!10^{0}$ & 96,7 & 86,7 & 0,0917 & -0,35 \\
+\quad Ackley (10D) & $1,13\!\times\!10^{-1}$ $\pm$ $3,72\!\times\!10^{-2}$ & $3,44\!\times\!10^{-2}$ $\pm$ $9,58\!\times\!10^{-3}$ & 40,0 & 100,0 & $<10^{-4}$ & 1,00 \\
+\quad Rastrigin (30D) & $1,01\!\times\!10^{2}$ $\pm$ $1,46\!\times\!10^{1}$ & $4,11\!\times\!10^{1}$ $\pm$ $9,70\!\times\!10^{0}$ & 0,0 & 90,0 & $<10^{-4}$ & 1,00 \\
+\midrule
+\multicolumn{7}{l}{\textit{Sac à dos 0-1}} \\
+\quad KP-100-NonCorr & 7,03 $\pm$ 3,58 & 6,13 $\pm$ 3,79 & 20,0 & 33,3 & 0,3727 & 0,19 \\
+\quad KP-200-FaibleCorr & 5,33 $\pm$ 3,22 & 4,47 $\pm$ 3,59 & 56,7 & 76,7 & 0,3312 & 0,21 \\
+\midrule
+\multicolumn{7}{l}{\textit{TSP euclidien}} \\
+\quad TSP-25-Uniforme & 538,97 $\pm$ 28,04 & 529,79 $\pm$ 30,96 & 56,7 & 76,7 & 0,1880 & 0,28 \\
+\quad TSP-40-Groupé & 537,83 $\pm$ 41,41 & 539,70 $\pm$ 34,44 & 56,7 & 60,0 & 0,8050 & -0,05 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

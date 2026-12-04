@@ -1079,6 +1079,616 @@ de la partie suivante.
 
 
 % =================================================
+%         PARTIE E : EXPÉRIMENTATION
+% =================================================
+\chapter{Expérimentation}
+
+Ce chapitre décrit le protocole mis en place pour mesurer l'apport réel
+de l'hybridation, les instances utilisées, les indicateurs calculés et
+les résultats obtenus. L'objectif n'est pas seulement de vérifier que
+le GA hybride fonctionne, mais de déterminer dans quels cas il fait
+mieux que le GA de base, dans quels cas il ne change rien et dans quels
+cas son coût n'est pas justifié.
+
+\section{Questions expérimentales}
+
+L'expérimentation cherche à répondre à quatre questions :
+\begin{enumerate}
+    \item le GA hybride obtient-il de meilleures solutions finales que
+    le GA de base, à budget d'évaluation identique ?
+    \item l'écart observé est-il statistiquement significatif, et de
+    quelle taille ?
+    \item l'adaptation par le jeu fait-elle mieux que le meilleur
+    réglage fixe, ou suffit-il de choisir une bonne stratégie une fois
+    pour toutes ?
+    \item le gain éventuel justifie-t-il le surcoût de calcul, et
+    dépend-il des paramètres $\alpha$ et $p_{\min}$ ?
+\end{enumerate}
+
+\section{Protocole expérimental}
+
+\subsection{Exécutions appariées}
+
+Pour chaque instance, le GA de base et le GA hybride sont exécutés
+$R = 30$ fois, avec les graines $0, 1, \dots, 29$. Une même graine
+produit la même population initiale pour les deux algorithmes : les
+exécutions sont donc appariées, ce qui réduit la variance liée au
+hasard de l'initialisation et permet d'utiliser un test de Wilcoxon
+sur échantillons appariés.
+
+Les deux algorithmes partagent tous les autres réglages : $N = 50$
+individus, $T = 200$ générations pour les problèmes continus et le sac
+à dos, $T = 300$ pour le TSP (où chaque évaluation est moins
+coûteuse), $\alpha = 0{,}3$, $p_{\min} = 0{,}05$,
+$\varepsilon = 10^{-3}$ et $\eta = 10^{-12}$. Le GA de base utilise la
+stratégie d'équilibre $s_2$ ; le GA hybride tire la stratégie de chaque
+joueur selon $p(t)$. Les deux algorithmes effectuent donc exactement le
+même nombre d'évaluations de la fonction objectif : la comparaison est
+à budget égal.
+
+\subsection{Organisation du code expérimental}
+
+Les modules ajoutés pour l'expérimentation sont séparés de
+l'implémentation de base :
+\begin{itemize}
+    \item \texttt{benchmarks.py} : fonctions continues
+    supplémentaires (Rosenbrock, Ackley) et génération des instances de
+    sac à dos avec calcul de l'optimum exact ;
+    \item \texttt{ga\_combinatorial.py} : adaptation des opérateurs au
+    sac à dos et au TSP, stratégies fixes, et référence 2-opt ;
+    \item \texttt{stats\_utils.py} : test de Wilcoxon et calcul des
+    indicateurs ;
+    \item \texttt{run\_experiments.py} : exécution des $30$ répétitions
+    et sauvegarde des historiques complets ;
+    \item \texttt{make\_plots.py} et \texttt{make\_tables.py} :
+    production des figures et des tableaux à partir des résultats
+    sauvegardés.
+\end{itemize}
+Les résultats bruts sont conservés dans \texttt{results/all\_results.npz}
+et les indicateurs dans \texttt{results/summary.json}, de sorte que les
+figures et les tableaux peuvent être régénérés sans relancer les
+expériences.
+
+\section{Problèmes de test}
+
+Conformément au cahier des charges, deux familles de problèmes sont
+étudiées : l'optimisation continue et l'optimisation combinatoire
+(sac à dos 0-1 et voyageur de commerce).
+
+\subsection{Fonctions continues}
+
+Cinq fonctions de benchmark sont utilisées, toutes à minimiser et
+définies sur $[-5{,}12\,;\,5{,}12]^d$ :
+\begin{itemize}
+    \item \textbf{Sphere} : $f(x) = \sum_{i=1}^{d} x_i^2$, unimodale,
+    optimum global $f(0,\dots,0) = 0$ ;
+    \item \textbf{Rastrigin} :
+    $f(x) = 10d + \sum_{i=1}^{d}\bigl[x_i^2 - 10\cos(2\pi x_i)\bigr]$,
+    fortement multimodale, optimum global $f(0,\dots,0) = 0$ ;
+    \item \textbf{Rosenbrock} :
+    $f(x) = \sum_{i=1}^{d-1}\bigl[100(x_{i+1}-x_i^2)^2 + (1-x_i)^2\bigr]$,
+    vallée étroite et non séparable, optimum global
+    $f(1,\dots,1) = 0$ ;
+    \item \textbf{Ackley} :
+    $f(x) = -20\exp\!\bigl(-0{,}2\sqrt{\tfrac{1}{d}\sum x_i^2}\bigr)
+    - \exp\!\bigl(\tfrac{1}{d}\sum\cos(2\pi x_i)\bigr) + 20 + e$,
+    multimodale avec un plateau presque plat autour de l'optimum
+    $f(0,\dots,0) = 0$.
+\end{itemize}
+Rastrigin est testée en dimension $10$ et en dimension $30$, afin
+d'observer l'effet de la dimension sur l'équilibre
+exploration/exploitation. Ces fonctions couvrent des situations
+complémentaires : une fonction simple et séparable (Sphere), deux
+fonctions multimodales (Rastrigin, Ackley) et une fonction difficile
+par sa topologie de vallée (Rosenbrock).
+
+\subsection{Sac à dos 0-1}
+
+Le problème du sac à dos 0-1 s'écrit
+\[
+\max_{x \in \{0,1\}^n} \sum_{i=1}^{n} v_i x_i
+\quad\text{sous contrainte}\quad
+\sum_{i=1}^{n} w_i x_i \le C ,
+\]
+où $v_i$ est la valeur de l'objet $i$, $w_i$ son poids et $C$ la
+capacité. Le GA minimise l'écart à l'optimum, $V^* - V(x)$, où $V^*$
+est la valeur optimale.
+
+Deux instances sont générées de façon reproductible :
+\begin{itemize}
+    \item \textbf{KP-100-NonCorr} : $n = 100$,
+    $w_i \sim \mathcal{U}\{1,\dots,50\}$,
+    $v_i \sim \mathcal{U}\{1,\dots,100\}$, capacité égale à $50\,\%$
+    du poids total ;
+    \item \textbf{KP-200-FaibleCorr} : $n = 200$,
+    $w_i \sim \mathcal{U}\{1,\dots,100\}$,
+    $v_i = \max(1, w_i + \delta_i)$ avec
+    $\delta_i \sim \mathcal{U}\{-10,\dots,10\}$, même règle de
+    capacité.
+\end{itemize}
+L'optimum $V^*$ est calculé exactement par programmation dynamique en
+$O(nC)$. Les solutions binaires sont rendues admissibles par une
+réparation gloutonne : tant que la capacité est dépassée, on retire
+l'objet de plus faible rapport $v_i/w_i$ parmi ceux qui sont
+sélectionnés. Les instances fortement corrélées ($v_i = w_i + 10$) ont
+été écartées, car la réparation gloutonne y trouve presque toujours
+l'optimum et le problème perd tout intérêt pour comparer deux
+algorithmes.
+
+\subsection{Voyageur de commerce}
+
+Le TSP euclidien consiste à trouver une permutation $\pi$ des $n$
+villes qui minimise la longueur du tour
+\[
+L(\pi) = \sum_{i=1}^{n} d\bigl(\pi_i, \pi_{i+1}\bigr),
+\qquad \pi_{n+1} = \pi_1 ,
+\]
+où $d$ est la distance euclidienne. Deux instances reproductibles sont
+utilisées : \textbf{TSP-25-Uniforme} ($25$ villes tirées uniformément
+dans $[0,100]^2$) et \textbf{TSP-40-Groupé} ($40$ villes réparties
+autour de quatre centres, ce qui crée des groupes séparés par de
+grandes distances).
+
+Les opérateurs sont adaptés aux permutations : croisement d'ordre
+(OX) et mutation par inversion d'un segment, qui correspond à un move
+2-opt. Le paramètre $\delta_i$ d'une stratégie devient le nombre
+d'inversions appliquées. Comme le TSP ne dispose pas d'optimum exact
+calculable facilement à cette taille, la référence est une recherche
+locale 2-opt à $100$ départs aléatoires, qui fournit une borne
+supérieure de bonne qualité. Les instances sont générées localement
+plutôt que tirées de TSPLIB, afin que l'expérience soit entièrement
+reproductible hors ligne ; ce point est discuté dans les limites.
+
+\subsection{Synthèse des instances}
+
+Le tableau~\ref{tab:instances} récapitule les neuf instances et le
+seuil de succès $\tau$ associé. Pour les fonctions continues, $\tau$
+est un écart absolu à l'optimum. Pour le sac à dos, $\tau = 5$ unités
+de valeur, soit environ $0{,}1\,\%$ de l'optimum. Pour le TSP, $\tau$
+est un écart relatif à la référence 2-opt : $25\,\%$ pour l'instance
+uniforme et $65\,\%$ pour l'instance groupée. Ces seuils servent
+uniquement à définir le \emph{taux de succès} ; le test de Wilcoxon,
+lui, compare directement les valeurs finales, sans seuil.
+
+\input{code/results/tab_instances}
+
+\section{Indicateurs et test statistique}
+
+\subsection{Indicateurs}
+
+Pour chaque instance et chaque algorithme, on calcule sur les $R = 30$
+exécutions :
+\begin{itemize}
+    \item la \textbf{meilleure} valeur finale
+    $\min_r f(x^*_r)$ et la \textbf{moyenne}
+    $\bar{f} = \frac{1}{R}\sum_{r=1}^{R} f(x^*_r)$ ;
+    \item l'\textbf{écart-type} empirique
+    $s = \sqrt{\frac{1}{R-1}\sum_{r=1}^{R}\bigl(f(x^*_r)-\bar{f}\bigr)^2}$ ;
+    \item le \textbf{taux de succès}
+    $\mathrm{Succ} = \frac{100}{R}\,\#\{r : f(x^*_r) - V^* \le \tau\}$ ;
+    \item la \textbf{vitesse de convergence}, mesurée par la première
+    génération où l'écart à $V^*$ devient inférieur ou égal à $\tau$
+    (notée $T$ si le seuil n'est jamais atteint), et par la génération
+    où $95\,\%$ de l'amélioration totale de l'exécution est obtenue ;
+    \item le \textbf{temps de calcul} moyen par exécution, en
+    millisecondes.
+\end{itemize}
+Ces indicateurs couvrent la qualité finale, la robustesse (écart-type)
+et la rapidité, conformément aux mesures demandées.
+
+\subsection{Test de Wilcoxon}
+
+Les deux algorithmes sont comparés par un test des rangs signés de
+Wilcoxon apparié, bilatéral, au seuil $\alpha = 0{,}05$. Pour chaque
+graine $r$, on considère la différence
+$d_r = f_{\mathrm{hyb}}(x^*_r) - f_{\mathrm{base}}(x^*_r)$ ; une
+valeur négative signifie que l'hybride est meilleur. L'hypothèse nulle
+est que la médiane des $d_r$ est nulle.
+
+Les rangs des $|d_r|$ non nuls sont calculés, avec rangs moyens en cas
+d'ex-aequo, puis
+\[
+W^+ = \sum_{d_r > 0} \mathrm{rang}(|d_r|), \qquad
+W^- = \sum_{d_r < 0} \mathrm{rang}(|d_r|), \qquad
+W = \min(W^+, W^-).
+\]
+Lorsque $n_{\mathrm{eff}} \le 25$ et qu'il n'y a pas d'ex-aequo, la
+p-value est calculée exactement par programmation dynamique sur la
+distribution des sommes de rangs ; sinon, on utilise l'approximation
+normale avec correction de continuité et correction d'ex-aequo. La
+taille d'effet est la corrélation rang-bisériale
+\[
+r_{rb} = \frac{W^- - W^+}{n_{\mathrm{eff}}(n_{\mathrm{eff}}+1)/2},
+\]
+comprise dans $[-1,1]$ ; $r_{rb} > 0$ indique un avantage à
+l'hybride, $r_{rb} < 0$ un avantage au GA de base. Le test est
+bilatéral : on ne suppose pas a priori que l'hybridation est
+bénéfique.
+
+Le choix de Wilcoxon plutôt que d'un test de Student se justifie par
+le faible nombre d'exécutions ($30$), l'absence de garantie de
+normalité des valeurs finales et l'utilisation d'un plan apparié. Le
+test ne suppose pas la normalité et reste valide pour des distributions
+asymétriques, fréquentes lorsque la fitness est bornée par l'optimum.
+
+\section{Résultats}
+
+\subsection{Comparaison principale}
+
+Le tableau~\ref{tab:main-results} présente, pour les neuf instances,
+la moyenne et l'écart-type des valeurs finales, le taux de succès des
+deux algorithmes, la p-value de Wilcoxon et la taille d'effet. Pour les
+fonctions continues, les valeurs sont les fitness finales ; pour le
+sac à dos, ce sont les écarts $V^* - V$ ; pour le TSP, ce sont les
+longueurs de tour.
+
+\input{code/results/tab_main}
+
+Le tableau~\ref{tab:best} complète ces résultats en donnant la
+meilleure valeur trouvée sur les $30$ exécutions, qui mesure le
+potentiel de chaque méthode plutôt que sa performance moyenne.
+
+\input{code/results/tab_best}
+
+\paragraph{Fonctions continues.}
+Sur Sphere, l'hybride réduit la moyenne de $6{,}02\times10^{-3}$ à
+$4{,}12\times10^{-3}$ ($p = 0{,}004$, $r_{rb} = 0{,}60$) : le gain est
+réel mais modeste. Sur Rastrigin (10D), la moyenne passe de $6{,}54$ à
+$3{,}70$, soit une réduction de $43\,\%$ ($p < 10^{-5}$,
+$r_{rb} = 0{,}94$), et le taux de succès de $3{,}3\,\%$ à
+$26{,}7\,\%$. Sur Ackley, elle passe de $0{,}113$ à $0{,}034$
+($-70\,\%$, $p < 10^{-6}$, $r_{rb} = 1{,}00$), avec un taux de succès
+de $100\,\%$ contre $40\,\%$. L'effet de la dimension est net : sur
+Rastrigin 30D, la moyenne passe de $101$ à $41$ ($-59\,\%$) et le taux
+de succès de $0\,\%$ à $90\,\%$. Sur Rosenbrock, en revanche,
+l'hybride est légèrement moins bon ($9{,}18$ contre $8{,}71$), mais
+l'écart n'est pas significatif ($p = 0{,}092$) : le jeu n'aide pas
+lorsque la difficulté vient de la géométrie de la vallée.
+
+\paragraph{Sac à dos.}
+Sur KP-100-NonCorr, l'écart moyen à l'optimum passe de $7{,}03$ à
+$6{,}13$ et le taux de succès de $20\,\%$ à $33{,}3\,\%$ ; sur
+KP-200-FaibleCorr, il passe de $5{,}33$ à $4{,}47$ et le taux de
+succès de $56{,}7\,\%$ à $76{,}7\,\%$. Ces améliorations ne sont pas
+significatives ($p = 0{,}37$ et $p = 0{,}33$). La réparation
+gloutonne ramène déjà la plupart des descendants dans une bonne région
+de l'espace admissible, ce qui réduit l'influence du choix des
+paramètres de variation.
+
+\paragraph{TSP.}
+Sur TSP-25-Uniforme, la longueur moyenne passe de $539{,}0$ à
+$529{,}8$ et le taux de succès de $56{,}7\,\%$ à $76{,}7\,\%$, mais
+la différence n'est pas significative ($p = 0{,}19$). Sur
+TSP-40-Groupé, les deux algorithmes sont équivalents ($537{,}8$ contre
+$539{,}7$, $p = 0{,}81$). Les deux méthodes restent loin de la
+référence 2-opt ($436{,}0$ et $329{,}5$) : ce sont les opérateurs de
+permutation, et non le réglage de leur intensité, qui limitent les
+performances.
+
+\subsection{Vitesse de convergence}
+
+Le tableau~\ref{tab:speed} compare la vitesse de convergence des deux
+algorithmes. La première mesure est la génération à laquelle
+$95\,\%$ de l'amélioration totale d'une exécution est obtenue ; la
+seconde est la génération d'atteinte du seuil $\tau$, la valeur $T$
+étant comptée lorsque le seuil n'est jamais atteint. Cette seconde
+mesure est donc censurée : elle sous-estime la vitesse des exécutions
+qui échouent et doit être lue avec le taux de succès. La première
+mesure dépend, elle, du niveau final atteint et n'est pas directement
+comparable entre deux algorithmes qui ne convergent pas vers la même
+valeur.
+
+\input{code/results/tab_speed}
+
+L'hybride atteint le seuil plus tôt sur Rastrigin 10D ($178$ contre
+$198$ générations), Ackley ($88$ contre $179$) et Rastrigin 30D
+($146$ contre $200$), mais plus tard sur Sphere ($108$ contre $98$) et
+Rosenbrock ($122$ contre $82$) ; sur le TSP, les valeurs sont
+proches. Le jeu accélère donc la convergence lorsque la difficulté est
+multimodale, et la ralentit légèrement sur les problèmes faciles ou
+mal conditionnés, où l'exploration qu'il maintient coûte des
+générations. L'écart de vitesse reste toutefois plus faible que
+l'écart de qualité finale : le jeu ne rend pas l'algorithme beaucoup
+plus rapide, il lui permet d'aller plus bas.
+
+\subsection{Comparaison aux stratégies fixes}
+
+Comparer l'hybride au seul GA de base ne dit pas si le gain vient de
+l'adaptation ou simplement du fait que les stratégies $s_1$ et $s_3$
+sont parfois meilleures que $s_2$. Pour isoler cet effet,
+l'hybride est comparé à trois GA à stratégie fixe ($s_1$, $s_2$,
+$s_3$) sur les quatre problèmes continus en dimension $10$. Le
+tableau~\ref{tab:fixed-strategies} et la figure~\ref{fig:fixed}
+donnent les résultats.
+
+\input{code/results/tab_fixed}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fixed_vs_hybrid.png}
+\caption{Fitness finale moyenne ($\pm$ écart-type) des stratégies fixes
+et du GA hybride sur les problèmes continus 10D (30 exécutions).}
+\label{fig:fixed}
+\end{figure}
+
+Sur les quatre problèmes, $s_1$ est très mauvaise (moyennes de
+$3{,}02$ à $399{,}6$) : la mutation trop forte détruit les bonnes
+solutions. $s_2$ et $s_3$ se partagent les meilleurs résultats selon
+le paysage. Sur Sphere, $s_3$ est de loin la meilleure
+($1{,}99\times10^{-5}$), plus de deux ordres de grandeur sous
+l'hybride ($4{,}12\times10^{-3}$) : l'exploitation pure est idéale sur
+une fonction unimodale. Sur Rastrigin, la hiérarchie s'inverse : $s_3$
+reste piégée dans un optimum local ($7{,}03$) et l'hybride est le
+meilleur ($3{,}70$), significativement devant $s_2$ ($6{,}54$,
+$p < 10^{-5}$) et $s_3$ ($7{,}03$, $p = 5\times10^{-5}$). Sur Ackley,
+l'hybride obtient la meilleure moyenne ($0{,}034$) et surtout la plus
+faible dispersion ($0{,}0096$ contre $0{,}712$ pour $s_3$), avec
+$100\,\%$ de succès ; la différence de médiane avec $s_3$ n'est
+toutefois pas significative ($p = 0{,}65$), car $s_3$ réussit parfois
+brillamment (meilleure valeur $1{,}6\times10^{-3}$) mais échoue
+souvent. Sur Rosenbrock, $s_2$ reste la meilleure en moyenne
+($8{,}71$) ; l'hybride ($9{,}18$) et $s_3$ ($10{,}85$) ne s'en
+distinguent pas significativement.
+
+Ainsi, l'hybride n'est jamais la meilleure méthode sur un problème
+donné, mais il est le seul à rester compétitif sur les quatre : il
+améliore $s_2$ sur Sphere sans approcher $s_3$, égale $s_2$ sur
+Rosenbrock, et devance les deux sur Rastrigin et Ackley. C'est un
+compromis robuste plutôt qu'un optimum par instance.
+
+\subsection{Coût de calcul}
+
+Le tableau~\ref{tab:times} compare les temps moyens par exécution. Le
+surcoût de l'hybridation provient du calcul des gains et de la mise à
+jour des proportions, en $O(N)$ par génération. Il reste faible devant
+le coût des évaluations de la fonction objectif, mais il n'est pas nul
+et doit être mis en regard du gain obtenu.
+
+\input{code/results/tab_times}
+
+\subsection{Étude de sensibilité}
+
+Deux paramètres propres au jeu sont étudiés : le taux d'apprentissage
+$\alpha$, qui règle la vitesse d'adaptation des proportions, et le
+plancher de diversité $p_{\min}$, qui garantit qu'aucune stratégie ne
+disparaît. Chaque configuration est testée sur $30$ exécutions, sur
+Rastrigin (10D) et sur KP-100-NonCorr. Les
+tableaux~\ref{tab:sens-alpha} et~\ref{tab:sens-pmin} donnent les
+résultats, et la figure~\ref{fig:sensitivity} montre l'effet sur les
+trajectoires des proportions.
+
+\input{code/results/tab_sens_alpha}
+\input{code/results/tab_sens_pmin}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/sensitivity_alpha_pmin.png}
+\caption{Analyse de sensibilité à $\alpha$ et $p_{\min}$ (30 exécutions).}
+\label{fig:sensitivity}
+\end{figure}
+
+Un $\alpha$ trop faible rend l'adaptation trop lente : les proportions
+restent proches de $1/K$ et le jeu n'apporte presque rien. C'est ce
+que l'on observe avec $\alpha = 0{,}1$, où Rastrigin reste à $6{,}95$
+en moyenne, soit un niveau proche de celui du GA de base. La
+performance s'améliore ensuite avec $\alpha$ : $3{,}70$ pour
+$\alpha = 0{,}3$, $2{,}70$ pour $\alpha = 0{,}5$ et $2{,}32$ pour
+$\alpha = 0{,}8$, puis se dégrade légèrement à $\alpha = 1{,}0$
+($2{,}47$), la mise à jour devenant trop brutale. Sur KP-100, la
+tendance est moins nette, mais $\alpha = 0{,}8$ reste la meilleure
+valeur ($4{,}10$ contre $6{,}13$ pour $\alpha = 0{,}3$). La valeur
+$\alpha = 0{,}3$ retenue pour la comparaison principale est donc
+prudente et non optimale : un réglage à $0{,}8$ aurait encore amélioré
+l'hybride sur Rastrigin.
+
+Le plancher $p_{\min}$ présente un compromis plus marqué. Sur
+Rastrigin, la moyenne est minimale pour $p_{\min} = 0{,}02$ ($2{,}51$)
+et se dégrade des deux côtés : $5{,}66$ sans plancher, $3{,}70$ à
+$0{,}05$, $6{,}27$ à $0{,}10$ et $8{,}48$ à $0{,}15$. Sans plancher,
+l'exploitation élimine l'exploration et l'algorithme retombe dans la
+convergence prématurée ; avec un plancher trop élevé, l'exploration
+imposée ralentit la convergence. Sur KP-100, l'effet est inverse et
+beaucoup plus bruité : les meilleurs résultats apparaissent à
+$p_{\min} = 0{,}15$ ($3{,}43$), mais avec un écart-type de $4{,}02$.
+Aucune valeur ne convient donc à tous les problèmes : $p_{\min}$ doit
+être choisi en fonction du paysage, ce qui limite l'intérêt d'un
+réglage unique et suggère d'adapter ce paramètre au cours de la
+recherche.
+
+% =================================================
+%         PARTIE F : ANALYSE
+% =================================================
+\chapter{Analyse et discussion}
+
+\section{Courbes de convergence}
+
+Les figures~\ref{fig:conv-cont} et~\ref{fig:conv-comb} présentent les
+courbes de convergence moyennes sur $30$ exécutions, avec une bande à
+$\pm 1$ écart-type.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/conv_continuous.png}
+\caption{Convergence moyenne sur les problèmes continus 10D
+($\pm 1\sigma$, 30 exécutions). Échelle logarithmique pour Sphere,
+Rosenbrock et Ackley.}
+\label{fig:conv-cont}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/conv_30d_comb.png}
+\caption{Convergence moyenne sur Rastrigin 30D, le sac à dos et le TSP
+($\pm 1\sigma$, 30 exécutions). La ligne pointillée du TSP est la
+référence 2-opt.}
+\label{fig:conv-comb}
+\end{figure}
+
+Sur Sphere et Ackley, les deux courbes décroissent rapidement, mais
+l'hybride atteint un plateau plus bas et sa bande de confiance est plus
+étroite : il est à la fois meilleur et plus stable. Sur Sphere, ce
+plateau reste toutefois très au-dessus de celui de la stratégie
+d'exploitation pure (voir section suivante). Sur Rastrigin, le GA de
+base plafonne autour de $6{,}5$, signe d'une convergence prématurée,
+alors que l'hybride continue de progresser jusqu'à $3{,}7$ : le
+maintien d'une proportion d'exploration permet de quitter les bassins
+d'attraction des optima locaux. Sur Rosenbrock, les courbes sont
+presque confondues, ce qui confirme que le jeu n'apporte rien lorsque
+la difficulté vient de la géométrie de la fonction plutôt que de la
+répartition exploration/exploitation.
+
+Sur Rastrigin 30D, l'écart entre les deux algorithmes se creuse par
+rapport à la dimension 10 : la moyenne passe de $101$ à $41$, alors
+que la réduction n'est que de $43\,\%$ en dimension 10. En grande
+dimension, la perte de diversité est plus rapide et l'adaptation
+devient plus utile. Sur le sac à dos, les deux courbes convergent en
+quelques dizaines de générations vers un écart faible ; la réparation
+gloutonne égalise les performances. Sur le TSP, les courbes restent
+loin de la référence 2-opt et l'écart entre algorithmes est faible : le
+goulot d'étranglement est la puissance des opérateurs de permutation,
+pas le réglage de leur intensité.
+
+\section{Évolution des proportions de stratégies}
+
+La figure~\ref{fig:strategies} montre l'évolution moyenne de
+$p_1(t)$, $p_2(t)$ et $p_3(t)$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/strategy_evolution.png}
+\caption{Évolution moyenne des proportions de stratégies (30 exécutions).
+La ligne pointillée rappelle $p_{\min} = 0{,}05$.}
+\label{fig:strategies}
+\end{figure}
+
+Trois régimes apparaissent. Sur Sphere, la proportion d'exploitation
+monte à $0{,}39$ dès le premier quart de l'exécution et s'y stabilise ;
+sur Ackley, elle atteint $0{,}50$. Les petites mutations sont
+immédiatement rentables et le jeu concentre l'effort sur l'affinage.
+Sur Rastrigin 10D, $p_3$ monte à $0{,}48$ mais $p_1$ reste à
+$0{,}18$, au-dessus du plancher : aucune stratégie ne domine
+durablement, car les gains changent lorsque la population traverse un
+bassin. Sur Rastrigin 30D, $p_3$ atteint $0{,}59$ et $p_2$ tombe à
+$0{,}22$, l'exploitation étant favorisée par la dimension. Sur
+Rosenbrock, les proportions restent proches de l'uniforme
+($0{,}28$ ; $0{,}37$ ; $0{,}35$), ce qui explique l'absence de gain.
+Sur le TSP, $p_3$ progresse modérément (jusqu'à $0{,}41$) sans
+améliorer les tours : le jeu identifie une stratégie un peu plus
+rentable, mais celle-ci ne suffit pas à compenser la faiblesse des
+opérateurs.
+
+Ces trajectoires confirment que le mécanisme fonctionne comme prévu :
+les proportions réagissent aux gains et le plancher $p_{\min}$ empêche
+la disparition d'une stratégie. Elles montrent aussi une limite : le
+jeu adapte l'intensité des opérateurs, mais ne peut pas corriger un
+opérateur inadapté au problème.
+
+\section{Quand l'hybridation aide-t-elle ?}
+
+Les résultats permettent de dégager trois cas.
+
+\paragraph{L'hybridation aide.}
+Lorsque le paysage est multimodal et que l'équilibre optimal entre
+exploration et exploitation change au cours de la recherche, comme sur
+Rastrigin (10D et 30D) et Ackley, l'adaptation apporte un gain net, à
+la fois en moyenne et en stabilité. Le gain augmente avec la dimension,
+car la diversité diminue plus vite. Elle ne retrouve cependant pas
+toujours le meilleur réglage fixe : sur Sphere, l'exploitation pure
+($s_3$) reste deux ordres de grandeur devant l'hybride, car le jeu
+maintient une part d'exploration qui n'est plus utile une fois la
+région de l'optimum atteinte. L'hybride est donc un compromis, pas un
+oracle.
+
+\paragraph{L'hybridation n'aide pas.}
+Lorsque la difficulté est structurelle (vallée de Rosenbrock) ou
+lorsque les opérateurs sont limités (TSP), l'adaptation des
+probabilités ne suffit pas. Sur Rosenbrock, l'hybride est même
+légèrement moins bon que le GA de base, sans que l'écart soit
+significatif. Sur le sac à dos, la réparation gloutonne réduit
+tellement l'espace utile que le choix des paramètres de variation
+devient secondaire. Dans ces cas, l'hybride ne dégrade pas les
+résultats de façon significative, mais n'apporte rien.
+
+\paragraph{L'hybridation coûte trop cher.}
+Le surcoût reste modéré : environ $1$ à $2\,\%$ du temps total sur les
+problèmes continus et le sac à dos, et $6$ à $8\,\%$ sur le TSP, où
+chaque génération est plus longue. Il provient du calcul des gains et
+de la mise à jour des proportions, en $O(N)$ par génération, et reste
+négligeable devant le coût des évaluations dès que la fonction
+objectif est coûteuse (simulation, évaluation externe). Il ne devient
+problématique que pour des fonctions très bon marché, cas où le calcul
+des gains représente une part notable du temps.
+
+\section{Limites et validité}
+
+Plusieurs limites doivent être signalées.
+\begin{itemize}
+    \item \textbf{Instances générées.} Les instances de TSP et de sac à
+    dos sont générées localement, avec des graines fixées, plutôt
+    qu'extraites de TSPLIB ou d'OR-Library. La reproductibilité est
+    totale, mais la comparaison avec la littérature est indirecte.
+    \item \textbf{Référence TSP.} La référence 2-opt multi-départ est
+    une borne supérieure, pas l'optimum. Les écarts relatifs au TSP
+    sont donc optimistes.
+    \item \textbf{Seuils de succès.} Les tolérances $\tau$ sont fixées
+    a priori et conditionnent le taux de succès. Le test de Wilcoxon,
+    qui ne dépend d'aucun seuil, reste l'élément principal de la
+    comparaison.
+    \item \textbf{Comparaisons multiples.} Neuf tests de Wilcoxon sont
+    réalisés. Au seuil $0{,}05$, le risque d'au moins une fausse
+    découverte augmente ; une correction de Bonferroni porterait le
+    seuil à $0{,}05/9 \approx 0{,}0056$. Les conclusions les plus
+    fortes sont celles dont la p-value reste inférieure à ce seuil.
+    \item \textbf{Paramétrage.} Un seul jeu de stratégies est étudié.
+    Les valeurs de $(p_c, p_m, \delta)$ n'ont pas été optimisées, et
+    l'étude de sensibilité ne couvre que $\alpha$ et $p_{\min}$.
+    \item \textbf{Temps de calcul.} Les temps sont mesurés sur une
+    machine partagée, en exécution séquentielle ; ils donnent un ordre
+    de grandeur plus qu'une mesure absolue.
+\end{itemize}
+
+\section{Conclusion générale}
+
+Ce projet a montré comment intégrer un modèle de théorie des jeux
+évolutive dans un algorithme génétique, puis comment évaluer
+rigoureusement l'apport de cette hybridation. Le modèle retenu est
+simple : trois stratégies de variation, des gains normalisés mesurant
+l'amélioration immédiate, une dynamique du réplicateur lissée et un
+plancher de diversité. Il ne modifie que le choix des paramètres de
+croisement et de mutation, ce qui permet une comparaison à budget égal
+avec le GA de base.
+
+L'expérimentation, fondée sur $30$ exécutions appariées par instance,
+neuf instances réparties sur trois familles et un test de Wilcoxon,
+montre que l'hybridation apporte un gain statistiquement significatif
+sur les problèmes multimodaux, en particulier Rastrigin en dimension
+$10$ et $30$, et sur Ackley. Elle n'apporte pas de gain sur Rosenbrock,
+où la difficulté est géométrique, ni sur le TSP, où les opérateurs de
+permutation limitent les performances, et elle reste marginale sur le
+sac à dos, où la réparation gloutonne domine. Le surcoût de calcul est
+faible.
+
+La comparaison aux stratégies fixes nuance ce bilan : l'hybride n'est
+jamais la meilleure méthode sur une instance donnée (sur Sphere,
+l'exploitation pure le surpasse de deux ordres de grandeur), mais il
+est le seul à rester compétitif sur les quatre problèmes continus.
+C'est donc un compromis robuste, qui évite d'avoir à choisir un
+réglage fixe dépendant du problème. L'étude de sensibilité montre en
+outre que le réglage par défaut est prudent : $\alpha = 0{,}8$ et
+$p_{\min} = 0{,}02$ amélioreraient encore Rastrigin, sans qu'une
+valeur unique convienne à tous les problèmes.
+
+Ces résultats confirment l'intérêt de la théorie des jeux pour adapter
+dynamiquement l'équilibre exploration/exploitation, tout en montrant
+ses limites : le jeu adapte l'intensité des opérateurs, il ne remplace
+pas un opérateur inadapté. Plusieurs perspectives se dégagent :
+utiliser des instances TSPLIB et OR-Library, ajouter une recherche
+locale aux opérateurs de permutation, rendre $\alpha$ et $p_{\min}$
+adaptatifs plutôt que fixés a priori, étudier d'autres modèles de jeu
+(jeux de potentiel, apprentissage par renforcement) et étendre
+l'étude de sensibilité à l'ensemble des paramètres.
+
+% =================================================
 %                 REFERENCES
 % =================================================
 \begin{thebibliography}{9}

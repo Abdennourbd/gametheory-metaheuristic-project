@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\caption{Vitesse de convergence moyenne (en générations, 30 exécutions).}
+\label{tab:speed}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Instance} & \multicolumn{2}{c}{\textbf{95 \% de l'amélioration}} &
+\multicolumn{2}{c}{\textbf{Atteinte du seuil $\tau$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & \textbf{Base} & \textbf{Hybride} & \textbf{Base} & \textbf{Hybride} \\
+\midrule
+Sphere (10D) & 6,7 & 7,8 & 98,2 & 107,6 \\
+Rastrigin (10D) & 66,9 & 60,1 & 198,4 & 177,8 \\
+Rosenbrock (10D) & 3,8 & 4,3 & 81,9 & 122,4 \\
+Ackley (10D) & 30,8 & 44,7 & 179,0 & 88,0 \\
+Rastrigin (30D) & 106,4 & 119,5 & 200,0 & 145,9 \\
+KP-100-NonCorr & 22,9 & 23,8 & 175,0 & 153,2 \\
+KP-200-FaibleCorr & 48,8 & 49,4 & 144,1 & 119,8 \\
+TSP-25-Uniforme & 191,2 & 186,3 & 246,9 & 215,9 \\
+TSP-40-Groupé & 203,0 & 206,5 & 254,5 & 263,7 \\
+\bottomrule
+\end{tabular}
+\end{table}

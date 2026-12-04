@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\caption{GA hybride face aux stratégies fixes (30 exécutions, problèmes continus 10D).}
+\label{tab:fixed-strategies}
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Problème} & $\boldsymbol{s_1}$ (expl.) & $\boldsymbol{s_2}$ (base) &
+$\boldsymbol{s_3}$ (exploit.) & \textbf{Hybride} &
+$\boldsymbol{p}$ vs $\boldsymbol{s_1}$ & $\boldsymbol{p}$ vs $\boldsymbol{s_3}$ \\
+\midrule
+Sphere (10D) & 3,02 & $6,02\!\times\!10^{-3}$ & $1,99\!\times\!10^{-5}$ & $4,12\!\times\!10^{-3}$ & $<10^{-4}$ & $<10^{-4}$ \\
+Rastrigin (10D) & 48,09 & 6,54 & 7,03 & 3,70 & $<10^{-4}$ & $<10^{-4}$ \\
+Rosenbrock (10D) & 399,61 & 8,71 & 10,85 & 9,18 & $<10^{-4}$ & 0,1086 \\
+Ackley (10D) & 3,69 & 0,113 & 0,477 & 0,034 & $<10^{-4}$ & 0,6509 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

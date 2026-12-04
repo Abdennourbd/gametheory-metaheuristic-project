@@ -22,11 +22,11 @@ def ackley(x):
 
 
 CONTINUOUS_PROBLEMS = {
-    "Sphere": (sphere, -5.12, 5.12, 10, 1e-2),
-    "Rastrigin": (rastrigin, -5.12, 5.12, 10, 1.0),
-    "Rosenbrock": (rosenbrock, -5.12, 5.12, 10, 10.0),
-    "Ackley": (ackley, -5.12, 5.12, 10, 1e-1),
-    "Rastrigin_30D": (rastrigin, -5.12, 5.12, 30, 15.0),
+    "Sphere (10D)": (sphere, -5.12, 5.12, 10, 1e-2),
+    "Rastrigin (10D)": (rastrigin, -5.12, 5.12, 10, 3.0),
+    "Rosenbrock (10D)": (rosenbrock, -5.12, 5.12, 10, 10.0),
+    "Ackley (10D)": (ackley, -5.12, 5.12, 10, 1e-1),
+    "Rastrigin (30D)": (rastrigin, -5.12, 5.12, 30, 50.0),
 }
 
 
@@ -68,9 +68,8 @@ def generate_knapsack_instance(n, kind="uncorrelated", seed=42):
 
 
 def get_knapsack_instances():
-    """Retourne les 3 instances de sac à dos 0-1 retenues."""
+    """Retourne les instances de sac à dos 0-1 retenues pour l'expérimentation."""
     return {
-        "KP-30-NonCorr": generate_knapsack_instance(30, "uncorrelated", seed=101),
-        "KP-50-FaibleCorr": generate_knapsack_instance(50, "weakly_correlated", seed=202),
-        "KP-50-ForteCorr": generate_knapsack_instance(50, "strongly_correlated", seed=303),
+        "KP-100-NonCorr": generate_knapsack_instance(100, "uncorrelated", seed=101),
+        "KP-200-FaibleCorr": generate_knapsack_instance(200, "weakly_correlated", seed=404),
     }
